@@ -27,7 +27,7 @@ jobs:
       uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5 # v5.5.0
       with:
         # renovate: datasource=golang-version depName=go
-        go-version: '1.25.0'
+        go-version: '1.25.1'
 
     - name: Install build dependencies
       run: |
@@ -69,19 +69,19 @@ jobs:
               # renovate: datasource=docker depName=quay.io/lvh-images/kernel-images
               - 'rhel8.9-20240806.173325'
               # renovate: datasource=docker depName=quay.io/lvh-images/kernel-images
-              - 'bpf-next-20250901.013301'
+              - 'bpf-next-20250903.215725'
               # renovate: datasource=docker depName=quay.io/lvh-images/kernel-images
-              - '6.6-20250901.013301'
+              - '6.6-20250903.215725'
               # renovate: datasource=docker depName=quay.io/lvh-images/kernel-images
-              - '6.1-20250901.013301'
+              - '6.1-20250903.215725'
               # renovate: datasource=docker depName=quay.io/lvh-images/kernel-images
-              - '5.15-20250901.013301'
+              - '5.15-20250903.215725'
               # renovate: datasource=docker depName=quay.io/lvh-images/kernel-images
-              - '5.10-20250901.013301'
+              - '5.10-20250903.215725'
               # renovate: datasource=docker depName=quay.io/lvh-images/kernel-images
-              - '5.4-20250901.013301'
+              - '5.4-20250903.215725'
               # renovate: datasource=docker depName=quay.io/lvh-images/kernel-images
-              - '4.19-20250901.013301'
+              - '4.19-20250903.215725'
            group:
               - 0
     concurrency:

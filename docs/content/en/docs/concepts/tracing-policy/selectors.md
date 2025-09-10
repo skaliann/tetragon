@@ -12,6 +12,7 @@ hook can contain up to 5 selectors. If no selectors are defined on a hook, the d
 
 Each selector comprises a set of filters:
 - [`matchArgs`](#arguments-filter): filter on the value of arguments.
+- [`matchData`](#data-filter): filter on the value of data fields.
 - [`matchReturnArgs`](#return-args-filter): filter on the return value.
 - [`matchPIDs`](#pids-filter): filter on PID.
 - [`matchBinaries`](#binaries-filter): filter on binary path.
@@ -149,6 +150,30 @@ with the previous example.
     operator: "Prefix"
     values:
     - "/etc"
+```
+
+## Data filter
+
+Data filters can be specified under the `matchData` field and provide
+filtering based on the value of the specified `data` field.
+
+You can specify the argument either in the `index` or in `args` field. Both `index` and
+`args` field denote the argument position within the spec file.
+
+In the following example we extra pid value from `current_task` and filter
+on all values except for `1`.
+
+```yaml
+data:
+- type: "string"
+  source: "current_task"
+  resolve: "pid"
+selectors:
+- matchData:
+  - index: 0
+    operator: "NotEqual"
+    values:
+    - "1"
 ```
 
 ## Return args filter
@@ -1457,13 +1482,13 @@ To explain deeper the structure and the logic behind it, let's consider first
 the following example:
 ```yaml
 selectors:
- - matchPIDs:
-   - operator: In
-     followForks: true
-     values:
-     - pid1
-     - pid2
-     - pid3
+- matchPIDs:
+  - operator: In
+    followForks: true
+    values:
+    - pid1
+    - pid2
+    - pid3
   matchArgs:
   - index: 0
     operator: "Equal"
@@ -1492,12 +1517,12 @@ the container initialization and the main pod process and tried to read from
 the `/etc/passwd` file by using:
 ```yaml
 selectors:
- - matchPIDs:
-   - operator: NotIn
-     followForks: true
-     values:
-     - 0
-     - 1
+- matchPIDs:
+  - operator: NotIn
+    followForks: true
+    values:
+    - 0
+    - 1
   matchArgs:
   - index: 0
     operator: "Equal"
@@ -1516,12 +1541,12 @@ For example, we can monitor `sys_read()` syscalls accessing both the
 `/etc/passwd` or the `/etc/shadow` files:
 ```yaml
 selectors:
- - matchPIDs:
-   - operator: NotIn
-     followForks: true
-     values:
-     - 0
-     - 1
+- matchPIDs:
+  - operator: NotIn
+    followForks: true
+    values:
+    - 0
+    - 1
   matchArgs:
   - index: 0
     operator: "Equal"
@@ -1556,13 +1581,13 @@ then we would build the following expression on the BPF side:
 In case of having multiple `matchArgs`:
 ```yaml
 selectors:
- - matchPIDs:
-   - operator: In
-     followForks: true
-     values:
-     - pid1
-     - pid2
-     - pid3
+- matchPIDs:
+  - operator: In
+    followForks: true
+    values:
+    - pid1
+    - pid2
+    - pid3
   matchArgs:
   - index: 0
     operator: "Equal"
@@ -1765,13 +1790,13 @@ of `{binary0, binary1, binary2}`:
 When multiple selectors are configured they are logically `OR`d together.
 ```yaml
 selectors:
- - matchPIDs:
-   - operator: In
-     followForks: true
-     values:
-     - pid1
-     - pid2
-     - pid3
+- matchPIDs:
+  - operator: In
+    followForks: true
+    values:
+    - pid1
+    - pid2
+    - pid3
   matchArgs:
   - index: 0
     operator: "Equal"
@@ -1781,13 +1806,13 @@ selectors:
     operator: "lt"
     values:
     -  500
- - matchPIDs:
-   - operator: In
-     followForks: true
-     values:
-     - pid1
-     - pid2
-     - pid3
+- matchPIDs:
+  - operator: In
+    followForks: true
+    values:
+    - pid1
+    - pid2
+    - pid3
   matchArgs:
   - index: 0
     operator: "Equal"
