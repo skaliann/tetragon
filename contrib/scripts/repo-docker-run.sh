@@ -45,12 +45,10 @@ fi
 
 declare -a docker_opts=(
     --rm
-    --user "$(id -u):$(id -g)"
 )
 
 # shellcheck disable=SC2013 # can't use while-read because of the assignment
 for dir in $(printf '%s\n' "${mountpoints[@]}" |LC_ALL=C sort -u); do
     docker_opts+=( --mount "type=bind,src=${dir},dst=${dir}" )
 done
-
 "${CONTAINER_ENGINE}" run "${docker_opts[@]}" "${@}"
