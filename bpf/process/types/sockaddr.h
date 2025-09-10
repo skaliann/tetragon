@@ -6,11 +6,16 @@
 
 #include "tuple.h"
 
+#ifndef AF_UNIX
+#define AF_UNIX 1
+#endif
+
 struct sockaddr_in_type {
 	__u16 sin_family;
 	__u16 sin_port;
 	__u32 pad;
 	__u64 sin_addr[2];
+	char sun_path[108];  // Unix domain socket path (same size as kernel sockaddr_un.sun_path)
 };
 
 /* set_event_from_sockaddr_in(event, address)
@@ -39,6 +44,15 @@ set_event_from_sockaddr_in(struct sockaddr_in_type *event, struct sockaddr *addr
 		probe_read(&event->sin_addr, sizeof(event->sin_addr), _(&ipv6->sin6_addr));
 		probe_read(&event->sin_port, sizeof(event->sin_port), _(&ipv6->sin6_port));
 		break;
+	case AF_UNIX: {
+		struct sockaddr_un *unix_addr = (struct sockaddr_un *)address;
+		// For Unix domain sockets, port is not applicable, so leave sin_port as 0
+		// Copy the socket path (sun_path), limited to the size of our buffer
+		probe_read(&event->sun_path, sizeof(event->sun_path), _(&unix_addr->sun_path));
+		// Ensure null termination in case the path fills the entire buffer
+		event->sun_path[sizeof(event->sun_path) - 1] = '\0';
+		break;
+	}
 	}
 
 	event->sin_port = bpf_ntohs(event->sin_port);

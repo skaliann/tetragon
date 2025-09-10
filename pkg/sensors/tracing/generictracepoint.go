@@ -19,6 +19,7 @@ import (
 	"github.com/cilium/tetragon/pkg/bpf"
 	"github.com/cilium/tetragon/pkg/cgtracker"
 	"github.com/cilium/tetragon/pkg/config"
+	"github.com/cilium/tetragon/pkg/constants"
 	"github.com/cilium/tetragon/pkg/eventhandler"
 	"github.com/cilium/tetragon/pkg/grpc/tracing"
 	"github.com/cilium/tetragon/pkg/idtable"
@@ -980,8 +981,26 @@ func handleMsgGenericTracepoint(
 			}
 
 			arg.SinFamily = address.SinFamily
-			arg.SinAddr = network.GetIP(address.SinAddr, address.SinFamily).String()
-			arg.SinPort = uint32(address.SinPort)
+			
+			// Handle different address families
+			switch address.SinFamily {
+			case constants.AF_UNIX:
+				// For Unix domain sockets, extract the path
+				arg.SunPath = string(bytes.TrimRight(address.SunPath[:], "\x00"))
+				arg.SinAddr = "" // No IP address for Unix sockets
+				arg.SinPort = 0  // No port for Unix sockets
+			case constants.AF_INET, constants.AF_INET6:
+				// For network sockets, extract IP and port
+				arg.SinAddr = network.GetIP(address.SinAddr, address.SinFamily).String()
+				arg.SinPort = uint32(address.SinPort)
+				arg.SunPath = "" // No path for network sockets
+			default:
+				// Fallback for unknown families
+				arg.SinAddr = network.GetIP(address.SinAddr, address.SinFamily).String()
+				arg.SinPort = uint32(address.SinPort)
+				arg.SunPath = ""
+			}
+			
 			unix.Args = append(unix.Args, arg)
 
 		case gt.GenericSyscall64:

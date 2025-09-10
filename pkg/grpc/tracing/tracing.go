@@ -172,6 +172,10 @@ func getKprobeArgument(arg tracingapi.MsgGenericKprobeArg) *tetragon.KprobeArgum
 			Addr:   e.SinAddr,
 			Port:   e.SinPort,
 		}
+		// Add sun_path for AF_UNIX sockets
+		if e.SunPath != "" {
+			sockaddrArg.SunPath = e.SunPath
+		}
 		a.Arg = &tetragon.KprobeArgument_SockaddrArg{SockaddrArg: sockaddrArg}
 		a.Label = e.Label
 	case tracingapi.MsgGenericKprobeArgCred:
@@ -564,6 +568,10 @@ func (msg *MsgGenericTracepointUnix) HandleMessage() *tetragon.GetEventsResponse
 				Family: familyString(v.SinFamily),
 				Addr:   v.SinAddr,
 				Port:   v.SinPort,
+			}
+			// Add sun_path for AF_UNIX sockets
+			if v.SunPath != "" {
+				address.SunPath = v.SunPath
 			}
 
 			tetragonArgs = append(tetragonArgs, &tetragon.KprobeArgument{Arg: &tetragon.KprobeArgument_SockaddrArg{

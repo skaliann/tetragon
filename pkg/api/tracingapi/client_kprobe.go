@@ -260,6 +260,7 @@ type MsgGenericKprobeSockaddr struct {
 	SinPort   uint16
 	Pad       uint32
 	SinAddr   [2]uint64
+	SunPath   [108]byte // Unix domain socket path (matches BPF sockaddr_in_type.sun_path)
 }
 
 type MsgGenericKprobeArgSockaddr struct {
@@ -267,6 +268,7 @@ type MsgGenericKprobeArgSockaddr struct {
 	SinFamily uint16
 	SinPort   uint32
 	SinAddr   string
+	SunPath   string // Unix domain socket path (for AF_UNIX)
 	Label     string
 }
 
