@@ -361,7 +361,7 @@ message KprobeSockaddr {
   string family = 1;
   string addr = 2;
   uint32 port = 3;
-  string sun_path = 4; // Unix domain socket path (for AF_UNIX family)
+  bytes sun_path = 4; // Unix domain socket path (for AF_UNIX family) - using bytes for binary data
 }
 
 message KprobeNetDev {

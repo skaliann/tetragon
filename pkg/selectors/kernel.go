@@ -200,8 +200,11 @@ const (
 	// more socket ops
 	SelectorOpFamily = 28
 	SelectorOpState  = 29
+	// Unix domain socket path
+	SelectorOpSunPath    = 30
+	SelectorOpNotSunPath = 31
 	// capabilities
-	SelectorOpCapabilitiesGained = 30
+	SelectorOpCapabilitiesGained = 32
 )
 
 var selectorOpStringTable = map[uint32]string{
@@ -233,6 +236,8 @@ var selectorOpStringTable = map[uint32]string{
 	SelectorOpNotPostfix:         "NotPostfix",
 	SelectorOpFamily:             "Family",
 	SelectorOpState:              "State",
+	SelectorOpSunPath:            "SunPath",
+	SelectorOpNotSunPath:         "NotSunPath",
 	SelectorOpCapabilitiesGained: "CapabilitiesGained",
 }
 
@@ -294,6 +299,10 @@ func SelectorOp(op string) (uint32, error) {
 		return SelectorOpFamily, nil
 	case "state", "State":
 		return SelectorOpState, nil
+	case "sunpath", "SunPath":
+		return SelectorOpSunPath, nil
+	case "notsunpath", "NotSunPath":
+		return SelectorOpNotSunPath, nil
 	case "CapabilitiesGained":
 		return SelectorOpCapabilitiesGained, nil
 	}
@@ -883,7 +892,7 @@ func parseMatchArg(k *KernelSelectorState, arg *v1alpha1.ArgSelector, sig []v1al
 			return errors.New("sock/socket/skb/sockaddr operators specified for non-sock/socket/skb/sockaddr type")
 		}
 		if ty == gt.GenericSockaddrType && (op == SelectorOpDport || op == SelectorOpNotDport || op == SelectorOpProtocol || op == SelectorOpState) {
-			return errors.New("sockaddr only supports [not]saddr, [not]sport[priv], and family")
+			return errors.New("sockaddr only supports [not]saddr, [not]sport[priv], [not]sunpath, and family")
 		}
 		err := writeMatchRangesInMap(k, arg.Values, gt.GenericU64Type, op) // force type for ports and protocols as ty is sock/socket/skb/sockaddr
 		if err != nil {
@@ -894,7 +903,7 @@ func parseMatchArg(k *KernelSelectorState, arg *v1alpha1.ArgSelector, sig []v1al
 			return errors.New("sock/socket/skb/sockaddr operators specified for non-sock/socket/skb/sockaddr type")
 		}
 		if ty == gt.GenericSockaddrType && (op == SelectorOpDaddr || op == SelectorOpNotDaddr) {
-			return errors.New("sockaddr only supports [not]saddr, [not]sport[priv], and family")
+			return errors.New("sockaddr only supports [not]saddr, [not]sport[priv], [not]sunpath, and family")
 		}
 		err := writeMatchAddrsInMap(k, arg.Values)
 		if err != nil {
@@ -906,7 +915,16 @@ func parseMatchArg(k *KernelSelectorState, arg *v1alpha1.ArgSelector, sig []v1al
 			return errors.New("sock/socket/skb/sockaddr operators specified for non-sock/socket/skb/sockaddr type")
 		}
 		if ty == gt.GenericSockaddrType && (op == SelectorOpDportPriv || op == SelectorOpNotDportPriv) {
-			return errors.New("sockaddr only supports [not]saddr, [not]sport[priv], and family")
+			return errors.New("sockaddr only supports [not]saddr, [not]sport[priv], [not]sunpath, and family")
+		}
+	case SelectorOpSunPath, SelectorOpNotSunPath:
+		// SunPath is only valid for sockaddr type (Unix domain sockets)
+		if ty != gt.GenericSockaddrType {
+			return errors.New("sunpath operators can only be used with sockaddr type")
+		}
+		err := writePrefixStrings(k, arg.Values)
+		if err != nil {
+			return fmt.Errorf("writePrefixStrings error for sunpath: %w", err)
 		}
 	case SelectorOpCapabilitiesGained:
 		if len(arg.Args) != 2 {

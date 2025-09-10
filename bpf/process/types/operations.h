@@ -41,8 +41,11 @@ enum {
 	// more socket ops
 	op_filter_family = 28,
 	op_filter_state = 29,
+	// Unix domain socket path ops
+	op_filter_sunpath = 30,
+	op_filter_notsunpath = 31,
 	// capability ops
-	op_capabilities_gained = 30,
+	op_capabilities_gained = 32,
 };
 
 #endif // __OPERATIONS_H__

@@ -5226,9 +5226,10 @@ func (checker *KprobeSkbChecker) FromKprobeSkb(event *tetragon.KprobeSkb) *Kprob
 
 // KprobeSockaddrChecker implements a checker struct to check a KprobeSockaddr field
 type KprobeSockaddrChecker struct {
-	Family *stringmatcher.StringMatcher `json:"family,omitempty"`
-	Addr   *stringmatcher.StringMatcher `json:"addr,omitempty"`
-	Port   *uint32                      `json:"port,omitempty"`
+	Family  *stringmatcher.StringMatcher `json:"family,omitempty"`
+	Addr    *stringmatcher.StringMatcher `json:"addr,omitempty"`
+	Port    *uint32                      `json:"port,omitempty"`
+	SunPath *stringmatcher.StringMatcher `json:"sunPath,omitempty"`
 }
 
 // NewKprobeSockaddrChecker creates a new KprobeSockaddrChecker
@@ -5263,6 +5264,11 @@ func (checker *KprobeSockaddrChecker) Check(event *tetragon.KprobeSockaddr) erro
 				return fmt.Errorf("Port has value %d which does not match expected value %d", event.Port, *checker.Port)
 			}
 		}
+		if checker.SunPath != nil {
+			if err := checker.SunPath.Match(event.SunPath); err != nil {
+				return fmt.Errorf("SunPath check failed: %w", err)
+			}
+		}
 		return nil
 	}
 	if err := fieldChecks(); err != nil {
@@ -5289,6 +5295,12 @@ func (checker *KprobeSockaddrChecker) WithPort(check uint32) *KprobeSockaddrChec
 	return checker
 }
 
+// WithSunPath adds a SunPath check to the KprobeSockaddrChecker
+func (checker *KprobeSockaddrChecker) WithSunPath(check *stringmatcher.StringMatcher) *KprobeSockaddrChecker {
+	checker.SunPath = check
+	return checker
+}
+
 //FromKprobeSockaddr populates the KprobeSockaddrChecker using data from a KprobeSockaddr field
 func (checker *KprobeSockaddrChecker) FromKprobeSockaddr(event *tetragon.KprobeSockaddr) *KprobeSockaddrChecker {
 	if event == nil {
@@ -5300,6 +5312,7 @@ func (checker *KprobeSockaddrChecker) FromKprobeSockaddr(event *tetragon.KprobeS
 		val := event.Port
 		checker.Port = &val
 	}
+	checker.SunPath = stringmatcher.Full(event.SunPath)
 	return checker
 }
 

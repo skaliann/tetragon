@@ -1072,6 +1072,13 @@ filter_inet(struct selector_arg_filter *filter, char *args)
 		if ((filter->type == sock_type || filter->type == socket_type) && sk)
 			value = sk->state;
 		break;
+	case op_filter_sunpath:
+	case op_filter_notsunpath:
+		// SunPath filtering only works for sockaddr_type with AF_UNIX family
+		if (filter->type != sockaddr_type || !address || address->sin_family != AF_UNIX)
+			return 0;
+		// sun_path field is used for Unix domain socket path filtering
+		break;
 	default:
 		return 0;
 	}
@@ -1099,6 +1106,19 @@ filter_inet(struct selector_arg_filter *filter, char *args)
 	case op_filter_state:
 		if (filter->type == sock_type || filter->type == socket_type)
 			return filter_32ty_map(filter, (char *)&value);
+	case op_filter_sunpath:
+		// For SunPath filtering, we use string prefix matching
+		if (filter->type == sockaddr_type && address && address->sin_family == AF_UNIX) {
+			return filter_char_buf_prefix(filter, address->sun_path, sizeof(address->sun_path));
+		}
+		return 0;
+	case op_filter_notsunpath:
+		// For NotSunPath filtering, we use string prefix matching and negate the result
+		if (filter->type == sockaddr_type && address && address->sin_family == AF_UNIX) {
+			long match = filter_char_buf_prefix(filter, address->sun_path, sizeof(address->sun_path));
+			return !match;
+		}
+		return 0;
 	}
 	return 0;
 }

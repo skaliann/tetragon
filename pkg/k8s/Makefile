@@ -13,7 +13,6 @@ help:
 generate:
 	docker container run --rm \
 		--volume $(CURDIR)/../..:/src \
-		--user "$(shell id -u):$(shell id -g)" \
 		--env GOCACHE=/go/.cache \
 		$(BUILDER_IMAGE) \
 		make -C /src/pkg/k8s __do_generate

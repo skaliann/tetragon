@@ -493,6 +493,7 @@ found.
 | family | [string](#string) |  |  |
 | addr | [string](#string) |  |  |
 | port | [uint32](#uint32) |  |  |
+| sun_path | [string](#string) |  | Unix domain socket path (for AF_UNIX family) |
 
 <a name="tetragon-KprobeTruncatedBytes"></a>
 

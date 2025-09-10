@@ -1075,6 +1075,47 @@ spec:
 	suite.Require().NoError(err)
 }
 
+func (suite *KprobeNet) TestKprobeUnixDomainSocket() {
+	// Test Unix domain socket monitoring
+	hookPart := `apiVersion: cilium.io/v1alpha1
+kind: TracingPolicy
+metadata:
+  name: "unix-domain-socket-connect"
+spec:
+  kprobes:
+  - call: "security_socket_connect"
+    syscall: false
+    args:
+    - index: 1
+      type: "sockaddr"
+    selectors:
+    - matchArgs:
+      - index: 1
+        operator: "Family"
+        values:
+        - "AF_UNIX"
+      - index: 1
+        operator: "SunPath"
+        values:
+        - "/tmp/"
+`
+
+	kpChecker := ec.NewProcessKprobeChecker("").
+		WithFunctionName(sm.Full("security_socket_connect")).
+		WithArgs(ec.NewKprobeArgumentListMatcher().
+			WithValues(
+				ec.NewKprobeArgumentChecker().WithSockaddrArg(ec.NewKprobeSockaddrChecker().
+					WithFamily(sm.Full("AF_UNIX")).
+					WithSunPath(sm.Contains("/tmp/")),
+				),
+			))
+
+	checker := ec.NewUnorderedEventChecker(kpChecker)
+
+	err := jsonchecker.JsonTestCheckExpectWithKeep(suite.T(), checker, false, false)
+	suite.Require().NoError(err)
+}
+
 func (suite *KprobeNet) TestKprobeSkb() {
 	hookFull := `apiVersion: cilium.io/v1alpha1
 kind: TracingPolicy
