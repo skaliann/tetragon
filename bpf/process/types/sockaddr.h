@@ -47,10 +47,8 @@ set_event_from_sockaddr_in(struct sockaddr_in_type *event, struct sockaddr *addr
 	case AF_UNIX: {
 		struct sockaddr_un *unix_addr = (struct sockaddr_un *)address;
 		// For Unix domain sockets, port is not applicable, so leave sin_port as 0
-		// Copy the socket path (sun_path), limited to the size of our buffer
-		probe_read(&event->sun_path, sizeof(event->sun_path), _(&unix_addr->sun_path));
-		// Ensure null termination in case the path fills the entire buffer
-		event->sun_path[sizeof(event->sun_path) - 1] = '\0';
+		// Copy the socket path (sun_path) as a string, which handles null termination automatically
+		probe_read_str(&event->sun_path, sizeof(event->sun_path), _(&unix_addr->sun_path));
 		break;
 	}
 	}
